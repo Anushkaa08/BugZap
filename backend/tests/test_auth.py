@@ -135,3 +135,106 @@ def test_update_own_profile(api):
     assert res.json()["full_name"] == "New Name" and res.json()["job_title"] == "Backend Engineer"
     bad = user.put("/api/auth/me", json={"profile_image": "javascript:alert(1)"})
     assert bad.status_code == 422
+
+def test_refresh_rejects_token_without_jti(client, api):
+    user = api.register()
+
+    token = jwt.encode(
+        {
+            "sub": str(user.id),
+            "type": "refresh",
+            "exp": datetime.now(UTC) + timedelta(minutes=10),
+        },
+        settings.SECRET_KEY,
+        algorithm=settings.JWT_ALGORITHM,
+    )
+
+    response = client.post(
+        "/api/auth/refresh",
+        json={"refresh_token": token},
+    )
+
+    assert response.status_code == 401
+
+
+def test_refresh_rejects_invalid_subject(client):
+    token = jwt.encode(
+        {
+            "sub": "not-a-valid-user-id",
+            "type": "refresh",
+            "jti": "test-invalid-subject",
+            "exp": datetime.now(UTC) + timedelta(minutes=10),
+        },
+        settings.SECRET_KEY,
+        algorithm=settings.JWT_ALGORITHM,
+    )
+
+    response = client.post(
+        "/api/auth/refresh",
+        json={"refresh_token": token},
+    )
+
+    assert response.status_code == 401
+
+
+def test_refresh_rejects_mismatched_user_id(client, api):
+    first_user = api.register(email="first@example.com")
+    second_user = api.register(email="second@example.com")
+
+    original_payload = jwt.decode(
+        first_user.refresh_token,
+        settings.SECRET_KEY,
+        algorithms=[settings.JWT_ALGORITHM],
+    )
+
+    mismatched_token = jwt.encode(
+        {
+            **original_payload,
+            "sub": str(second_user.id),
+        },
+        settings.SECRET_KEY,
+        algorithm=settings.JWT_ALGORITHM,
+    )
+
+    response = client.post(
+        "/api/auth/refresh",
+        json={"refresh_token": mismatched_token},
+    )
+
+    assert response.status_code == 401
+
+
+def test_deactivated_user_cannot_refresh_token(client, team):
+    admin = team["admin"]
+    dev = team["dev"]
+
+    deactivation = admin.delete(f"/api/users/{dev.id}")
+    assert deactivation.status_code == 200
+
+    response = client.post(
+        "/api/auth/refresh",
+        json={"refresh_token": dev.refresh_token},
+    )
+
+    assert response.status_code == 401
+    assert response.json()["code"] == "invalid_refresh_token"
+
+
+def test_logout_with_invalid_refresh_token_does_not_revoke_valid_token(
+    client, api
+):
+    user = api.register()
+
+    logout_response = user.post(
+        "/api/auth/logout",
+        json={"refresh_token": "malformed-refresh-token"},
+    )
+
+    assert logout_response.status_code == 200
+
+    refresh_response = client.post(
+        "/api/auth/refresh",
+        json={"refresh_token": user.refresh_token},
+    )
+
+    assert refresh_response.status_code == 200
