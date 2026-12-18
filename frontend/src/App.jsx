@@ -1,3 +1,4 @@
+
 import { lazy, Suspense } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 
@@ -9,7 +10,7 @@ import { ThemeProvider } from './context/ThemeContext'
 import { ToastProvider } from './context/ToastContext'
 import { ProtectedRoute, PublicOnlyRoute } from './routes/guards'
 
-// Route-level code splitting: each page is downloaded on first visit.
+// Route-level code splitting
 const CreateIssuePage = lazy(() => import('./pages/CreateIssuePage'))
 const DashboardPage = lazy(() => import('./pages/DashboardPage'))
 const IssueDetailsPage = lazy(() => import('./pages/IssueDetailsPage'))
@@ -25,14 +26,23 @@ const RegisterPage = lazy(() => import('./pages/RegisterPage'))
 const SettingsPage = lazy(() => import('./pages/SettingsPage'))
 const TeamPage = lazy(() => import('./pages/TeamPage'))
 
+// Password recovery pages
+const ForgotPasswordPage = lazy(() => import('./pages/ForgotPasswordPage'))
+const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage'))
+
 export function AppRoutes() {
   return (
     <Suspense fallback={<PageLoader />}>
       <Routes>
+        {/* Password recovery routes - accessible without login */}
+        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="/reset-password" element={<ResetPasswordPage />} />
+
         <Route element={<PublicOnlyRoute />}>
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
         </Route>
+
         <Route element={<ProtectedRoute />}>
           <Route element={<AppLayout />}>
             <Route index element={<Navigate to="/dashboard" replace />} />

@@ -23,6 +23,8 @@ class User(TimestampMixin, Base):
     job_title: Mapped[str | None] = mapped_column(String(120), nullable=True)
     is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
     last_login_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    password_reset_token_hash: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)
+    password_reset_expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
     # Settings / preferences
     theme: Mapped[Theme] = mapped_column(db_enum(Theme, "theme"), nullable=False, default=Theme.SYSTEM)

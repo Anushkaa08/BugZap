@@ -1,3 +1,4 @@
+
 import { Eye, EyeOff } from 'lucide-react'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
@@ -16,6 +17,7 @@ export default function LoginPage() {
   const location = useLocation()
   const [serverError, setServerError] = useState('')
   const [showPassword, setShowPassword] = useState(false)
+
   const {
     register,
     handleSubmit,
@@ -39,7 +41,10 @@ export default function LoginPage() {
       footer={
         <>
           New to BugZap?{' '}
-          <Link to="/register" className="font-medium text-brand-600 hover:text-brand-700 dark:text-brand-400">
+          <Link
+            to="/register"
+            className="font-medium text-brand-600 hover:text-brand-700 dark:text-brand-400"
+          >
             Create an account
           </Link>
         </>
@@ -54,6 +59,7 @@ export default function LoginPage() {
             {serverError}
           </div>
         )}
+
         <Input
           label="Email"
           type="email"
@@ -62,9 +68,13 @@ export default function LoginPage() {
           error={errors.email?.message}
           {...register('email', {
             required: 'Email is required',
-            pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: 'Enter a valid email address' },
+            pattern: {
+              value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+              message: 'Enter a valid email address',
+            },
           })}
         />
+
         <div className="relative">
           <Input
             label="Password"
@@ -74,15 +84,30 @@ export default function LoginPage() {
             error={errors.password?.message}
             {...register('password', { required: 'Password is required' })}
           />
+
           <button
             type="button"
             onClick={() => setShowPassword((s) => !s)}
             className="absolute right-2.5 top-[34px] text-slate-400 hover:text-slate-600"
             aria-label={showPassword ? 'Hide password' : 'Show password'}
           >
-            {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+            {showPassword ? (
+              <EyeOff className="h-4 w-4" />
+            ) : (
+              <Eye className="h-4 w-4" />
+            )}
           </button>
         </div>
+
+        <div className="flex justify-end">
+          <Link
+            to="/forgot-password"
+            className="text-sm font-medium text-brand-600 hover:text-brand-700 dark:text-brand-400"
+          >
+            Forgot password?
+          </Link>
+        </div>
+
         <Button type="submit" className="w-full" size="lg" loading={isSubmitting}>
           Sign in
         </Button>
