@@ -2,12 +2,15 @@
 
 **Intelligent Bug Tracking and Project Management System**: a full-stack, Jira-style issue tracker built with **FastAPI, SQLAlchemy, Alembic, PostgreSQL/SQLite, React, Vite and Tailwind CSS**.
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-bugzap--frontend.vercel.app-brightgreen?style=for-the-badge&logo=vercel&logoColor=white)](https://bugzap-frontend.vercel.app)
+
 ![Dashboard](docs/screenshots/dashboard.png)
 
 ---
 
 ## Contents
 
+- [Live Demo](#live-demo)
 - [Problem statement](#problem-statement)
 - [Features](#features)
 - [Tech stack](#tech-stack)
@@ -22,6 +25,12 @@
 - [Screenshots](#screenshots)
 - [Documentation](#documentation)
 - [Future improvements](#future-improvements)
+
+## Live Demo
+
+🚀 **Live Application:** [https://bugzap-frontend.vercel.app](https://bugzap-frontend.vercel.app)
+
+Try BugZap directly in your browser without installing anything.
 
 ## Problem statement
 
@@ -93,17 +102,20 @@ python -m app.db.seed          # optional demo data (see "Demo accounts")
 uvicorn app.main:app --reload
 ```
 
-> **"running scripts is disabled on this system"?** PowerShell blocks the activation script by default. Pick one:
-> - Allow it for this terminal only: `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass`, then run `.\venv\Scripts\Activate.ps1` again.
-> - Allow local scripts for your user permanently: `Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned`
-> - Or skip activation and call the venv's Python directly:
->   ```powershell
->   .\venv\Scripts\python.exe -m pip install -r requirements-dev.txt
->   .\venv\Scripts\python.exe -m alembic upgrade head
->   .\venv\Scripts\python.exe -m app.db.seed
->   .\venv\Scripts\python.exe -m uvicorn app.main:app --reload
->   ```
-> - Or use Command Prompt instead: `venv\Scripts\activate.bat`
+**"running scripts is disabled on this system"?** PowerShell blocks the activation script by default. Pick one:
+
+- Allow it for this terminal only: `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass`, then run `.\venv\Scripts\Activate.ps1` again.
+- Allow local scripts for your user permanently: `Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned`
+- Or skip activation and call the venv's Python directly:
+
+  ```powershell
+  .\venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+  .\venv\Scripts\python.exe -m alembic upgrade head
+  .\venv\Scripts\python.exe -m app.db.seed
+  .\venv\Scripts\python.exe -m uvicorn app.main:app --reload
+  ```
+
+- Or use Command Prompt instead: `venv\Scripts\activate.bat`
 
 ### Terminal 2: frontend (http://localhost:5173)
 
@@ -148,6 +160,7 @@ cd frontend && npm install && npm run dev
   ```
   DATABASE_URL=postgresql+psycopg2://bugzap:your-password@localhost:5432/bugzap
   ```
+
   and run `alembic upgrade head`.
 - **Migrations:** the schema is managed only by Alembic (`backend/migrations/versions`). The app never auto-creates tables.
 
@@ -157,6 +170,7 @@ cd frontend && npm install && npm run dev
   alembic revision --autogenerate -m "add field"  # after changing a model
   alembic check                                   # verify models and migrations match
   ```
+
 - **Reset demo data:** `python -m app.db.seed --reset` (deletes **all** data first).
 
 ## Demo accounts
@@ -265,6 +279,7 @@ BugZap/
 ├── docs/                   # ARCHITECTURE, DATABASE_SCHEMA, API_DOCUMENTATION, USER_GUIDE, TESTING_REPORT, GITHUB_PUBLISHING, screenshots/
 ├── .github/workflows/ci.yml
 ├── docker-compose.yml, .env.example, .gitignore, LICENSE, CONTRIBUTING.md
+└── README.md
 ```
 
 ## Screenshots
